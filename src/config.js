@@ -5,6 +5,7 @@ module.exports = {
     token: process.env.BOT_TOKEN,
     staffGroupId: process.env.STAFF_GROUP_ID,
   },
+  miniAppUrl: process.env.MINI_APP_URL || '',
   gemini: {
     apiKey: process.env.GEMINI_API_KEY,
   },
