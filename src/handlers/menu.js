@@ -1,5 +1,6 @@
 const { InlineKeyboard } = require('grammy');
 const { t } = require('./start');
+const config = require('../config');
 
 async function showMainMenu(ctx) {
   const keyboard = new InlineKeyboard()
@@ -12,6 +13,10 @@ async function showMainMenu(ctx) {
     .text(t(ctx.session, 'btn_faq'), 'faq')
     .row()
     .text(t(ctx.session, 'btn_contact'), 'contact');
+
+  if (config.miniAppUrl) {
+    keyboard.row().webApp(t(ctx.session, 'btn_open_shop'), config.miniAppUrl);
+  }
 
   await ctx.reply(t(ctx.session, 'main_menu'), {
     parse_mode: 'Markdown',
