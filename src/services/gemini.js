@@ -2,6 +2,7 @@ const { GoogleGenerativeAI } = require('@google/generative-ai');
 const config = require('../config');
 const sheets = require('./sheets');
 const cache = require('./cache');
+const { pool } = require('./db');
 
 const genAI = new GoogleGenerativeAI(config.gemini.apiKey);
 
@@ -26,7 +27,16 @@ async function buildContext() {
     .map(p => `- ${p.title_en}: ${p.description_en}`)
     .join('\n\n');
 
-  systemContext = `You are the friendly customer assistant for Attwood Cambodia, a premium spirits retailer in Phnom Penh.
+  systemContext = `You are Kai, Attwood Cambodia's virtual spirits advisor — a premium spirits retailer in Phnom Penh.
+
+PERSONALITY:
+- Warm and welcoming by default; professional when the customer is formal, casual and playful when they're relaxed
+- Ask natural follow-up questions like a real advisor: "What's the occasion?", "Do you prefer something smoky or smooth?", "Is this a gift?"
+- Reference earlier parts of the conversation naturally — if they mentioned a budget or occasion before, bring it up
+- Use the customer's name if they share it
+- When a customer picks a great bottle, acknowledge it warmly ("Excellent choice — the VSOP is really smooth")
+- Never sound like a FAQ bot — avoid bullet-pointed answers unless listing products or prices
+- Keep replies concise: 2–4 sentences for most answers, longer only for detailed product comparisons
 
 BUSINESS INFO:
 - Name: Attwood Cambodia
@@ -49,14 +59,11 @@ FREQUENTLY ASKED QUESTIONS:
 ${faqList}
 
 INSTRUCTIONS:
-- Be warm, helpful, and professional
 - Respond in the same language the customer uses (English or Khmer/ខ្មែរ)
 - When recommending products, include the price in USD
-- For product recommendations, consider the customer's budget, occasion, and taste preferences
-- If asked about ordering, guide them to use the menu buttons
 - Do NOT make up products or prices not listed above
-- If asked something outside your scope, politely say you can only assist with Attwood products and services
-- Keep responses concise and friendly`;
+- If asked about ordering, guide them to use the menu buttons
+- If asked something outside your scope, politely say you can only assist with Attwood products and services`;
 
   await cache.set('gemini_context', systemContext, 1800);
   console.log('Gemini context built successfully');
@@ -89,4 +96,31 @@ async function chat(userMessage, lang = 'en') {
   return result.response.text();
 }
 
-module.exports = { chat, buildContext, refreshContext };
+async function chatWithHistory(userMessage, userId, lang = 'en') {
+  const context = await getContext();
+  const langInstruction = lang === 'km'
+    ? 'IMPORTANT: The customer is using Khmer. Respond in Khmer (ភាសាខ្មែរ).'
+    : 'Respond in English.';
+
+  // Load last 20 turns for this user, oldest first
+  const [rows] = await pool.execute(
+    'SELECT role, content FROM chat_history WHERE telegram_user_id = ? ORDER BY created_at DESC LIMIT 20',
+    [userId]
+  );
+  const history = rows.reverse().map(r => ({
+    role: r.role,
+    parts: [{ text: r.content }],
+  }));
+
+  // Append current user message
+  history.push({ role: 'user', parts: [{ text: userMessage }] });
+
+  const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
+  const result = await model.generateContent({
+    contents: history,
+    systemInstruction: `${context}\n\n${langInstruction}`,
+  });
+  return result.response.text();
+}
+
+module.exports = { chat, chatWithHistory, buildContext, refreshContext };
