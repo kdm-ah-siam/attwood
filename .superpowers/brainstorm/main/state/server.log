@@ -1,0 +1,6 @@
+{"type":"server-started","port":3000,"host":"0.0.0.0","url_host":"timesaving-inventionless-killian.ngrok-free.dev","url":"http://timesaving-inventionless-killian.ngrok-free.dev:3000","screen_dir":"/Users/macbookpro/Documents/AttwoodCambodia_Bot/.superpowers/brainstorm/main/content","state_dir":"/Users/macbookpro/Documents/AttwoodCambodia_Bot/.superpowers/brainstorm/main/state"}
+{"type":"server-stopped","reason":"owner process exited"}
+{"type":"server-started","port":3000,"host":"0.0.0.0","url_host":"timesaving-inventionless-killian.ngrok-free.dev","url":"http://timesaving-inventionless-killian.ngrok-free.dev:3000","screen_dir":"/Users/macbookpro/Documents/AttwoodCambodia_Bot/.superpowers/brainstorm/main/content","state_dir":"/Users/macbookpro/Documents/AttwoodCambodia_Bot/.superpowers/brainstorm/main/state"}
+{"type":"screen-added","file":"/Users/macbookpro/Documents/AttwoodCambodia_Bot/.superpowers/brainstorm/main/content/design-overview.html"}
+{"type":"screen-added","file":"/Users/macbookpro/Documents/AttwoodCambodia_Bot/.superpowers/brainstorm/main/content/ui-mockup.html"}
+{"type":"server-stopped","reason":"idle timeout"}

@@ -1,0 +1,102 @@
+<h2>Which navigation layout for the mini app?</h2>
+<p class="subtitle">All 3 include: products, cart, checkout, promotions, FAQ, order tracking — difference is how you navigate between them</p>
+
+<div class="cards">
+
+  <div class="card" data-choice="tabs" onclick="toggleSelect(this)">
+    <div class="card-image" style="background:#1a1a2e;padding:12px;font-family:monospace;font-size:11px;color:#eee;min-height:160px;position:relative">
+      <div style="background:#111;border-radius:8px;padding:8px;margin-bottom:6px;font-size:10px;color:#aaa">🍷 Attwood Cambodia</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px">
+        <div style="background:#2a2a3e;border-radius:6px;padding:8px;font-size:9px">
+          <div style="background:#8b1a1a;height:40px;border-radius:4px;margin-bottom:4px"></div>
+          Hennessy VS<br><span style="color:#f0a500">$45</span>
+        </div>
+        <div style="background:#2a2a3e;border-radius:6px;padding:8px;font-size:9px">
+          <div style="background:#1a4a1a;height:40px;border-radius:4px;margin-bottom:4px"></div>
+          Johnnie Walker<br><span style="color:#f0a500">$38</span>
+        </div>
+      </div>
+      <div style="position:absolute;bottom:0;left:0;right:0;background:#111;display:flex;justify-content:space-around;padding:8px 0;border-top:1px solid #333">
+        <div style="text-align:center;font-size:9px;color:#f0a500">🏠<br>Home</div>
+        <div style="text-align:center;font-size:9px;color:#aaa">🛍️<br>Shop</div>
+        <div style="text-align:center;font-size:9px;color:#aaa">🛒<br>Cart</div>
+        <div style="text-align:center;font-size:9px;color:#aaa">❓<br>Help</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>A — Bottom Tab Bar</h3>
+      <p>Fixed tabs at the bottom: Home, Shop, Cart, Help. Native mobile feel — users instantly know where everything is.</p>
+      <div class="pros-cons" style="margin-top:8px">
+        <div class="pros"><h4>Pros</h4><ul><li>Familiar mobile UX</li><li>One-tap access to any section</li><li>Cart badge shows item count</li></ul></div>
+        <div class="cons"><h4>Cons</h4><ul><li>Uses screen real-estate</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" data-choice="scroll" onclick="toggleSelect(this)">
+    <div class="card-image" style="background:#1a1a2e;padding:12px;font-family:monospace;font-size:11px;color:#eee;min-height:160px;position:relative">
+      <div style="background:#111;border-radius:8px;padding:8px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:10px;color:#f0a500">🍷 Attwood</span>
+        <span style="font-size:10px">🛒 <span style="background:#f0a500;color:#000;border-radius:10px;padding:1px 5px">2</span></span>
+      </div>
+      <div style="background:#8b1a1a;border-radius:8px;padding:10px;margin-bottom:6px;font-size:10px;text-align:center">🔥 Promotions Banner</div>
+      <div style="font-size:9px;color:#aaa;margin-bottom:4px">CATEGORIES</div>
+      <div style="display:flex;gap:4px;margin-bottom:6px;overflow:hidden">
+        <div style="background:#2a2a3e;border-radius:12px;padding:4px 8px;font-size:9px;white-space:nowrap">Cognac</div>
+        <div style="background:#f0a500;color:#000;border-radius:12px;padding:4px 8px;font-size:9px;white-space:nowrap">Whisky</div>
+        <div style="background:#2a2a3e;border-radius:12px;padding:4px 8px;font-size:9px;white-space:nowrap">Wine</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px">
+        <div style="background:#2a2a3e;border-radius:6px;padding:6px;font-size:9px">Johnnie Walker<br><span style="color:#f0a500">$38</span></div>
+        <div style="background:#2a2a3e;border-radius:6px;padding:6px;font-size:9px">Chivas 12yr<br><span style="color:#f0a500">$42</span></div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>B — Single Scrollable Page</h3>
+      <p>One long page: promo banner → category chips → product grid. Floating cart button. Sections for FAQ & order tracking.</p>
+      <div class="pros-cons" style="margin-top:8px">
+        <div class="pros"><h4>Pros</h4><ul><li>Maximum product visibility</li><li>Discovery-friendly layout</li><li>Simpler to build</li></ul></div>
+        <div class="cons"><h4>Cons</h4><ul><li>Scrolling to reach FAQ/tracking</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" data-choice="hybrid" onclick="toggleSelect(this)">
+    <div class="card-image" style="background:#1a1a2e;padding:12px;font-family:monospace;font-size:11px;color:#eee;min-height:160px;position:relative">
+      <div style="background:#111;border-radius:8px;padding:8px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:10px;color:#f0a500">🍷 Attwood</span>
+        <span style="font-size:10px">☰ &nbsp; 🛒2</span>
+      </div>
+      <div style="display:flex;gap:6px">
+        <div style="background:#111;border-radius:6px;padding:6px;font-size:9px;min-width:50px">
+          <div style="color:#f0a500;margin-bottom:4px">Shop</div>
+          <div style="color:#aaa;margin-bottom:3px">Cognac</div>
+          <div style="color:#aaa;margin-bottom:3px">Whisky</div>
+          <div style="color:#aaa;margin-bottom:3px">Wine</div>
+          <div style="color:#aaa;margin-bottom:3px">Beer</div>
+          <hr style="border-color:#333;margin:4px 0">
+          <div style="color:#aaa;margin-bottom:3px">Promos</div>
+          <div style="color:#aaa;margin-bottom:3px">FAQ</div>
+          <div style="color:#aaa">Orders</div>
+        </div>
+        <div style="flex:1">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px">
+            <div style="background:#2a2a3e;border-radius:6px;padding:6px;font-size:9px">Hennessy VS<br><span style="color:#f0a500">$45</span></div>
+            <div style="background:#2a2a3e;border-radius:6px;padding:6px;font-size:9px">Martell VS<br><span style="color:#f0a500">$48</span></div>
+            <div style="background:#2a2a3e;border-radius:6px;padding:6px;font-size:9px">Remy Martin<br><span style="color:#f0a500">$55</span></div>
+            <div style="background:#2a2a3e;border-radius:6px;padding:6px;font-size:9px">Courvoisier<br><span style="color:#f0a500">$52</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>C — Sidebar + Product Grid</h3>
+      <p>Persistent left sidebar with categories + sections. Main area shows products. Better for power users browsing by category.</p>
+      <div class="pros-cons" style="margin-top:8px">
+        <div class="pros"><h4>Pros</h4><ul><li>Always-visible navigation</li><li>Great for many categories</li></ul></div>
+        <div class="cons"><h4>Cons</h4><ul><li>Tight on small phone screens</li><li>More complex layout</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+</div>

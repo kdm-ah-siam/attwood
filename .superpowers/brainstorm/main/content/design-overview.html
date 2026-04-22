@@ -1,0 +1,84 @@
+<h2>Mini App Design — Full Overview</h2>
+<p class="subtitle">Single scrollable page with view switching. Does this look right?</p>
+
+<div class="section">
+  <h3>Architecture</h3>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:8px">
+    <div style="background:#1e1e2e;border-radius:8px;padding:12px;border:1px solid #333">
+      <div style="color:#f0a500;font-size:11px;font-weight:bold;margin-bottom:6px">📄 FRONTEND</div>
+      <div style="font-size:11px;color:#ccc">Single <code>index.html</code> with embedded CSS + JS<br><br>Served as static file — host anywhere (GitHub Pages, Netlify, or local Express)</div>
+    </div>
+    <div style="background:#1e1e2e;border-radius:8px;padding:12px;border:1px solid #333">
+      <div style="color:#f0a500;font-size:11px;font-weight:bold;margin-bottom:6px">📊 DATA</div>
+      <div style="font-size:11px;color:#ccc">Fetches Google Sheets CSVs directly<br><br>Products · FAQ · Promotions<br><br>Same Sheet ID already in bot</div>
+    </div>
+    <div style="background:#1e1e2e;border-radius:8px;padding:12px;border:1px solid #333">
+      <div style="color:#f0a500;font-size:11px;font-weight:bold;margin-bottom:6px">🤝 BOT BRIDGE</div>
+      <div style="font-size:11px;color:#ccc"><code>Telegram.WebApp.sendData()</code> sends completed order to bot<br><br>Bot handles it via <code>web_app_data</code> event → saves to MySQL → notifies staff</div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>Views (all in one page, toggled by JS)</h3>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px">
+    <div style="background:#1e1e2e;border-radius:8px;padding:10px;border:1px solid #333;font-size:11px">
+      <div style="color:#f0a500;margin-bottom:4px">1. Home</div>
+      <div style="color:#ccc">Promo banner<br>Category chips<br>Product grid (2 col)</div>
+    </div>
+    <div style="background:#1e1e2e;border-radius:8px;padding:10px;border:1px solid #333;font-size:11px">
+      <div style="color:#f0a500;margin-bottom:4px">2. Product Detail</div>
+      <div style="color:#ccc">Name, description<br>Price<br>Add to cart button<br>Qty selector</div>
+    </div>
+    <div style="background:#1e1e2e;border-radius:8px;padding:10px;border:1px solid #333;font-size:11px">
+      <div style="color:#f0a500;margin-bottom:4px">3. Cart</div>
+      <div style="color:#ccc">Item list + qty<br>Subtotal<br>Min order notice<br>Checkout button</div>
+    </div>
+    <div style="background:#1e1e2e;border-radius:8px;padding:10px;border:1px solid #333;font-size:11px">
+      <div style="color:#f0a500;margin-bottom:4px">4. Checkout</div>
+      <div style="color:#ccc">Name, phone<br>Address<br>Payment (ABA/COD)<br>Confirm → sendData</div>
+    </div>
+    <div style="background:#1e1e2e;border-radius:8px;padding:10px;border:1px solid #333;font-size:11px">
+      <div style="color:#f0a500;margin-bottom:4px">5. Promotions</div>
+      <div style="color:#ccc">Active promo cards<br>Title + description<br>Terms</div>
+    </div>
+    <div style="background:#1e1e2e;border-radius:8px;padding:10px;border:1px solid #333;font-size:11px">
+      <div style="color:#f0a500;margin-bottom:4px">6. FAQ / Help</div>
+      <div style="color:#ccc">Accordion FAQ list<br>Hours, delivery<br>Contact info</div>
+    </div>
+    <div style="background:#1e1e2e;border-radius:8px;padding:10px;border:1px solid #333;font-size:11px">
+      <div style="color:#f0a500;margin-bottom:4px">7. Order Status</div>
+      <div style="color:#ccc">Latest order<br>Status timeline<br>(pending→delivered)</div>
+    </div>
+    <div style="background:#1e1e2e;border-radius:8px;padding:10px;border:1px solid #333;font-size:11px">
+      <div style="color:#f0a500;margin-bottom:4px">8. Order Success</div>
+      <div style="color:#ccc">Confirmation screen<br>Order summary<br>Close button</div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>Bot Changes Required</h3>
+  <div style="background:#1e1e2e;border-radius:8px;padding:12px;border:1px solid #333;font-size:11px;color:#ccc">
+    <div style="margin-bottom:6px">✅ <strong style="color:#f0a500">src/bot.js</strong> — Add "🛒 Open Shop" WebApp button to main menu</div>
+    <div style="margin-bottom:6px">✅ <strong style="color:#f0a500">src/bot.js</strong> — Add <code>web_app_data</code> handler to receive orders from mini app → save to MySQL → notify staff</div>
+    <div style="margin-bottom:6px">✅ <strong style="color:#f0a500">src/handlers/menu.js</strong> — Add WebApp button alongside existing menu buttons</div>
+    <div>✅ <strong style="color:#f0a500">package.json</strong> — Add <code>express</code> for local static serving (dev only — deploy to GitHub Pages for prod)</div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>New Files</h3>
+  <div style="background:#1e1e2e;border-radius:8px;padding:12px;border:1px solid #333;font-size:11px;color:#ccc;font-family:monospace">
+    app/<br>
+    &nbsp;&nbsp;index.html &nbsp;&nbsp;&nbsp;&nbsp;← entire mini app (HTML + CSS + JS)<br>
+    serve.js &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;← tiny Express static server for dev/prod
+  </div>
+</div>
+
+<div class="section">
+  <h3>Language Handling</h3>
+  <div style="background:#1e1e2e;border-radius:8px;padding:12px;border:1px solid #333;font-size:11px;color:#ccc">
+    Mini app reads <code>Telegram.WebApp.initDataUnsafe.user.language_code</code>. If <code>km</code> → Khmer UI. Otherwise → English. Falls back to English outside Telegram (browser testing).
+  </div>
+</div>
