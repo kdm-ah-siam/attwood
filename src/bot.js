@@ -4,7 +4,7 @@ const config = require('./config');
 const { testConnection, query, pool } = require('./services/db');
 const { buildContext, refreshContext } = require('./services/gemini');
 const sheets = require('./services/sheets');
-const { sendStatusUpdate } = require('./services/notify');
+const { sendOrderToStaff, sendStatusUpdate } = require('./services/notify');
 
 const { handleStart, handleAgeConfirm, handleAgeDecline, handleLangSelect } = require('./handlers/start');
 const { handleMainMenu } = require('./handlers/menu');
@@ -122,6 +122,49 @@ bot.on('callback_query:data', async (ctx) => {
 
 // Free text handler
 bot.on('message:text', handleFreeText);
+
+// Mini app order handler
+bot.on('message:web_app_data', async (ctx) => {
+  let order;
+  try {
+    order = JSON.parse(ctx.message.web_app_data.data);
+  } catch (e) {
+    await ctx.reply('Failed to process your order. Please try again.');
+    return;
+  }
+
+  const { items, customer, total_usd } = order;
+  const { name, phone, address, payment } = customer;
+  const userId = ctx.from.id;
+  const username = ctx.from.username || '';
+
+  try {
+    const [orderResult] = await pool.execute(
+      `INSERT INTO orders (telegram_user_id, telegram_username, customer_name, phone, address, payment_method, currency, total_usd)
+       VALUES (?, ?, ?, ?, ?, ?, 'USD', ?)`,
+      [userId, username, name, phone, address, payment, parseFloat(total_usd).toFixed(2)]
+    );
+    const orderId = orderResult.insertId;
+
+    for (const item of items) {
+      await pool.execute(
+        'INSERT INTO order_items (order_id, product_name, quantity, unit_price_usd) VALUES (?, ?, ?, ?)',
+        [orderId, item.name, item.qty, item.price_usd]
+      );
+    }
+
+    const cartForNotify = items.map(i => ({ name_en: i.name, qty: i.qty, price_usd: i.price_usd }));
+    await sendOrderToStaff(ctx, orderId, { name, phone, address, payment }, cartForNotify, parseFloat(total_usd));
+
+    await ctx.reply(
+      `🎉 *Order Confirmed!*\n\nYour order *#${orderId}* has been placed.\n\nOur team will contact you shortly.\n\n📞 Free same-day delivery in Phnom Penh\n⏰ 8AM – 5PM\n\nThank you for choosing Attwood! 🙏`,
+      { parse_mode: 'Markdown' }
+    );
+  } catch (err) {
+    console.error('web_app_data order error:', err.message);
+    await ctx.reply('Failed to save your order. Please contact us directly.');
+  }
+});
 
 // Error handler
 bot.catch((err) => {
