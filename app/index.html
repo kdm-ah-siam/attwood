@@ -399,13 +399,16 @@ function csvUrl(gid) {
 function parseCSV(text) {
   const lines = text.split('\n').filter(l => l.trim());
   if (!lines.length) return [];
-  const headers = parseRow(lines[0]).map(h => h.trim().toLowerCase().replace(/\s+/g,'_'));
-  return lines.slice(1).map(line => {
+  // Skip leading title rows — find first row where the first cell is non-empty (real headers)
+  const headerIdx = lines.findIndex(l => parseRow(l)[0].trim() !== '');
+  if (headerIdx < 0) return [];
+  const headers = parseRow(lines[headerIdx]).map(h => h.trim());
+  return lines.slice(headerIdx + 1).map(line => {
     const vals = parseRow(line);
     const obj = {};
-    headers.forEach((h,i) => { obj[h] = (vals[i] || '').trim(); });
+    headers.forEach((h, i) => { obj[h] = (vals[i] || '').trim(); });
     return obj;
-  });
+  }).filter(row => Object.values(row).some(v => v));
 }
 
 function parseRow(line) {
@@ -431,40 +434,49 @@ async function fetchAll() {
     ]);
 
     products = rp
-      .filter(r => {
-        const stock = (r.in_stock || r.instock || 'true').toLowerCase();
-        return stock !== 'false' && stock !== 'no';
+      .map(r => {
+        const name = r['Product Name'] || r['Name'] || r['name'] || '';
+        const category = r['Category'] || r['category'] || '';
+        const priceRaw = (r['Price (USD)/bot'] || r['Price (USD)'] || r['Price'] || r['price'] || '0').replace(/[^0-9.]/g, '');
+        const price = parseFloat(priceRaw) || 0;
+        const desc = r['Description (1-2 lines)'] || r['Description'] || r['description'] || '';
+        if (!name || price === 0) return null;
+        return {
+          id: r['No'] || name.replace(/\W+/g,'_').toLowerCase(),
+          name,
+          name_km: r['name_km'] || name,
+          category,
+          price_usd: price,
+          description: desc,
+          description_km: r['description_km'] || desc,
+          emoji: catEmoji(category),
+        };
       })
-      .map(r => ({
-        id: r.id || (r.name || r.product_name || '').replace(/\W+/g,'_').toLowerCase(),
-        name: r.name || r.product_name || '',
-        name_km: r.name_km || r.name || '',
-        category: r.category || r.category_name || '',
-        price_usd: parseFloat(r.price_usd || r.price || 0),
-        description: r.description || r.description_en || '',
-        description_km: r.description_km || r.description || '',
-        emoji: catEmoji(r.category || ''),
-      }));
+      .filter(Boolean);
 
-    faqs = rf.map(r => ({
-      q: r.question || r.question_en || '',
-      q_km: r.question_km || r.question || '',
-      a: r.answer || r.answer_en || '',
-      a_km: r.answer_km || r.answer || '',
-    }));
+    faqs = rf
+      .map(r => ({
+        q: r['Question for Attwood'] || r['Question'] || r['question_en'] || r['question'] || '',
+        q_km: r['Question (KH)'] || r['question_km'] || '',
+        a: r['Answer / Notes (fill this in)'] || r['Answer'] || r['answer_en'] || r['answer'] || '',
+        a_km: r['Answer (KH)'] || r['answer_km'] || '',
+      }))
+      .filter(f => f.q && f.a);
 
     promotions = rpm
-      .filter(r => {
-        const active = (r.active || 'true').toLowerCase();
-        return active !== 'false' && active !== 'no';
+      .map(r => {
+        const title = r['Title'] || r['title_en'] || r['Promotion'] || r['Name'] || r["Client's Answer (fill this in)"] || '';
+        const desc = r['Description'] || r['description_en'] || r['Details'] || r['Question'] || '';
+        if (!title) return null;
+        return {
+          title,
+          title_km: r['Title (KH)'] || r['title_km'] || title,
+          description: desc,
+          description_km: r['Description (KH)'] || r['description_km'] || desc,
+          terms: r['Terms'] || r['terms'] || r['T&C'] || '',
+        };
       })
-      .map(r => ({
-        title: r.title || r.title_en || '',
-        title_km: r.title_km || r.title || '',
-        description: r.description || r.description_en || '',
-        description_km: r.description_km || r.description || '',
-        terms: r.terms || '',
-      }));
+      .filter(Boolean);
 
     renderHome();
     renderPromos();
