@@ -230,6 +230,7 @@
 const SHEET_ID = '1PwTDuVsfvSPtp69L0qaPMfz1sLErpunYYmF2Lz6b9b0';
 const GIDS = { products: 225666453, faq: 1245277038, promotions: 282532107 };
 const MIN_ORDER = 30;
+let pendingPayload = null;
 
 // ── i18n ─────────────────────────────────────────────────────────────
 const S = {
@@ -411,8 +412,10 @@ function parseRow(line) {
   const result = []; let cur = ''; let q = false;
   for (let i = 0; i < line.length; i++) {
     const c = line[i];
-    if (c === '"') { q = !q; }
-    else if (c === ',' && !q) { result.push(cur); cur = ''; }
+    if (c === '"') {
+      if (q && line[i + 1] === '"') { cur += '"'; i++; } // escaped quote ""
+      else { q = !q; }
+    } else if (c === ',' && !q) { result.push(cur); cur = ''; }
     else { cur += c; }
   }
   result.push(cur);
@@ -468,6 +471,7 @@ async function fetchAll() {
     renderFAQ();
   } catch(e) {
     console.error('Data load error:', e);
+    toast('⚠️ Failed to load products. Check your connection.');
   }
 }
 
@@ -485,6 +489,9 @@ function renderHome() {
     const desc = document.createElement('p');
     desc.textContent = lang === 'km' ? p.description_km : p.description;
     bannerEl.replaceChildren(lbl, title, desc);
+    bannerEl.style.display = '';
+  } else {
+    bannerEl.style.display = 'none';
   }
 
   // Category chips — use data-cat attributes, not inline JS
@@ -759,7 +766,7 @@ document.getElementById('confirm-btn').addEventListener('click', () => {
   if (!selectedPayment) { toast(s('select_pay')); return; }
 
   const total = cartTotal();
-  const payload = JSON.stringify({
+  pendingPayload = JSON.stringify({
     items: cart.map(i => ({ name: i.name_en || i.name, qty: i.qty, price_usd: i.price_usd })),
     customer: { name, phone, address: addr, payment: selectedPayment },
     total_usd: parseFloat(total.toFixed(2)),
@@ -774,13 +781,8 @@ document.getElementById('confirm-btn').addEventListener('click', () => {
   }));
 
   cart = []; saveCart(); updateBadge();
-
   renderSuccess();
-  if (Telegram.WebApp.initData) {
-    Telegram.WebApp.sendData(payload);
-  } else {
-    showView('success');
-  }
+  showView('success');
 });
 
 document.getElementById('back-co').addEventListener('click', () => showView('cart'));
@@ -978,13 +980,15 @@ document.querySelector('.bottom-nav').addEventListener('click', e => {
   const tab = e.target.closest('[data-view]');
   if (tab) showView(tab.dataset.view);
 });
-document.getElementById('banner').addEventListener('click', () => showView('promotions'));
-document.getElementById('lang-btn').addEventListener('click', () => {
-  lang = lang === 'en' ? 'km' : 'en';
-  applyLang();
+document.getElementById('banner').addEventListener('click', () => {
+  if (promotions.length) showView('promotions');
 });
+document.getElementById('l-en').addEventListener('click', () => { if (lang !== 'en') { lang = 'en'; applyLang(); } });
+document.getElementById('l-km').addEventListener('click', () => { if (lang !== 'km') { lang = 'km'; applyLang(); } });
 document.getElementById('close-btn').addEventListener('click', () => {
-  if (typeof Telegram !== 'undefined' && Telegram.WebApp) {
+  if (typeof Telegram !== 'undefined' && Telegram.WebApp && pendingPayload) {
+    Telegram.WebApp.sendData(pendingPayload);
+  } else if (typeof Telegram !== 'undefined' && Telegram.WebApp) {
     Telegram.WebApp.close();
   }
 });
