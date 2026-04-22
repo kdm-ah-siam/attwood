@@ -25,3 +25,12 @@ CREATE TABLE IF NOT EXISTS order_items (
   unit_price_usd DECIMAL(10,2) NOT NULL,
   FOREIGN KEY (order_id) REFERENCES orders(id)
 );
+
+CREATE TABLE IF NOT EXISTS chat_history (
+  id               INT AUTO_INCREMENT PRIMARY KEY,
+  telegram_user_id BIGINT NOT NULL,
+  role             ENUM('user','model') NOT NULL,
+  content          TEXT NOT NULL,
+  created_at       TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_user_time (telegram_user_id, created_at)
+);
