@@ -36,7 +36,7 @@
     .chip { background:var(--surface); color:var(--muted); border-radius:20px; padding:6px 14px; font-size:12px; white-space:nowrap; cursor:pointer; }
     .chip.on { background:var(--accent); color:var(--accent-text); font-weight:bold; }
     .pgrid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-    .pcard { background:var(--surface); border-radius:12px; overflow:hidden; cursor:pointer; }
+    .pcard { background:var(--surface); border-radius:10px; overflow:hidden; cursor:pointer; }
     .pcard .thumb { background:var(--surface2); height:90px; display:flex; align-items:center; justify-content:center; font-size:36px; }
     .pcard .info { padding:10px; }
     .pcard .name { font-size:12px; font-weight:bold; margin-bottom:2px; }
@@ -56,7 +56,7 @@
     .qval { font-size:18px; font-weight:bold; min-width:24px; text-align:center; }
     .fbtn { width:100%; background:var(--accent); color:var(--accent-text); border:none; border-radius:12px; padding:14px; font-size:15px; font-weight:bold; cursor:pointer; }
     .fbtn.sec { background:transparent; color:var(--accent); border:1px solid var(--accent); margin-top:10px; }
-    .citem { background:var(--surface); border-radius:12px; padding:12px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; }
+    .citem { background:var(--surface); border-radius:10px; padding:12px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; }
     .iname { font-size:13px; font-weight:bold; }
     .ipr { font-size:11px; color:var(--muted); margin-top:2px; }
     .qctrl { display:flex; align-items:center; gap:10px; }
@@ -77,17 +77,17 @@
     .payopt.on { border-color:var(--accent); }
     .pay-lbl { font-size:14px; font-weight:bold; }
     .pay-sub { font-size:11px; color:var(--muted); }
-    .pcard2 { background:var(--surface); border-radius:12px; margin-bottom:12px; overflow:hidden; }
+    .pcard2 { background:var(--surface); border-radius:10px; margin-bottom:12px; overflow:hidden; }
     .phead { background:var(--promo); padding:14px 16px; }
     .phead h3 { font-size:15px; margin-bottom:4px; }
     .phead p { font-size:12px; opacity:.85; }
     .pbody { padding:12px 16px; font-size:12px; color:var(--muted); }
-    .faqitem { background:var(--surface); border-radius:12px; margin-bottom:8px; overflow:hidden; }
+    .faqitem { background:var(--surface); border-radius:10px; margin-bottom:8px; overflow:hidden; }
     .faqq { padding:14px 16px; font-size:13px; font-weight:bold; cursor:pointer; display:flex; justify-content:space-between; }
     .faqa { display:none; padding:0 16px 14px; font-size:12px; color:var(--muted); line-height:1.6; }
     .faqa.on { display:block; }
-    .ctcard { background:var(--surface); border-radius:12px; padding:16px; margin-top:12px; font-size:13px; line-height:2; }
-    .ocard { background:var(--surface); border-radius:12px; padding:16px; margin-bottom:14px; }
+    .ctcard { background:var(--surface); border-radius:10px; padding:16px; margin-top:12px; font-size:13px; line-height:2; }
+    .ocard { background:var(--surface); border-radius:10px; padding:16px; margin-bottom:14px; }
     .ocard h3 { font-size:14px; color:var(--accent); margin-bottom:8px; }
     .orow { display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-bottom:4px; }
     .stl { margin-top:12px; }
@@ -100,6 +100,7 @@
     .success .ic { font-size:64px; margin-bottom:16px; }
     .success h2 { font-size:22px; margin-bottom:8px; color:var(--accent); }
     .success p { font-size:13px; color:var(--muted); line-height:1.6; margin-bottom:20px; white-space:pre-line; }
+    #succ-items { text-align:left; background:var(--surface); border-radius:10px; padding:12px; margin:0 0 20px; }
     .stitle { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; margin-bottom:10px; margin-top:4px; }
     .empty { text-align:center; padding:60px 20px; color:var(--muted); font-size:14px; }
     .empty .ic { font-size:48px; margin-bottom:12px; }
@@ -202,6 +203,7 @@
     <div class="ic">🎉</div>
     <h2 id="succ-title"></h2>
     <p id="succ-msg"></p>
+    <div id="succ-items"></div>
     <button class="fbtn" id="close-btn">Close</button>
   </div>
 </div>
@@ -612,7 +614,7 @@ document.getElementById('back-prod').addEventListener('click', () => showView('h
 function addToCartItem(p, qty) {
   const ex = cart.find(i => i.id === p.id);
   if (ex) { ex.qty += qty; } else {
-    cart.push({ id: p.id, name: p.name, name_km: p.name_km, price_usd: p.price_usd, qty });
+    cart.push({ id: p.id, name_en: p.name, name_km: p.name_km, price_usd: p.price_usd, qty });
   }
   saveCart(); updateBadge();
 }
@@ -653,7 +655,7 @@ function renderCart() {
     const info = document.createElement('div');
     const nm = document.createElement('div');
     nm.className = 'iname';
-    nm.textContent = lang === 'km' ? item.name_km : item.name;
+    nm.textContent = lang === 'km' ? item.name_km : (item.name_en || item.name);
     const pr = document.createElement('div');
     pr.className = 'ipr';
     pr.textContent = '$' + item.price_usd.toFixed(2) + ' each · $' + (item.price_usd * item.qty).toFixed(2);
@@ -758,21 +760,22 @@ document.getElementById('confirm-btn').addEventListener('click', () => {
 
   const total = cartTotal();
   const payload = JSON.stringify({
-    items: cart.map(i => ({ name: i.name, qty: i.qty, price_usd: i.price_usd })),
+    items: cart.map(i => ({ name: i.name_en || i.name, qty: i.qty, price_usd: i.price_usd })),
     customer: { name, phone, address: addr, payment: selectedPayment },
-    total_usd: total.toFixed(2),
+    total_usd: parseFloat(total.toFixed(2)),
   });
 
   localStorage.setItem('attwood_last_order', JSON.stringify({
     items: cart,
     customer: { name, phone, address: addr, payment: selectedPayment },
-    total_usd: total.toFixed(2),
+    total_usd: parseFloat(total.toFixed(2)),
     status: 'pending',
     placed_at: new Date().toISOString(),
   }));
 
   cart = []; saveCart(); updateBadge();
 
+  renderSuccess();
   if (Telegram.WebApp.initData) {
     Telegram.WebApp.sendData(payload);
   } else {
@@ -781,6 +784,35 @@ document.getElementById('confirm-btn').addEventListener('click', () => {
 });
 
 document.getElementById('back-co').addEventListener('click', () => showView('cart'));
+
+// ── SUCCESS ───────────────────────────────────────────────────────────
+function renderSuccess() {
+  const el = document.getElementById('succ-items');
+  el.replaceChildren();
+  let order;
+  try { order = JSON.parse(localStorage.getItem('attwood_last_order')); } catch(e) {}
+  if (!order || !order.items || !order.items.length) return;
+  order.items.forEach(i => {
+    const row = document.createElement('div');
+    row.className = 'orow';
+    const lft = document.createElement('span');
+    lft.textContent = (lang === 'km' ? (i.name_km || i.name_en || i.name) : (i.name_en || i.name)) + ' ×' + i.qty;
+    const rgt = document.createElement('span');
+    rgt.textContent = '$' + (i.price_usd * i.qty).toFixed(2);
+    row.append(lft, rgt);
+    el.appendChild(row);
+  });
+  const tot = document.createElement('div');
+  tot.className = 'orow';
+  tot.style.cssText = 'margin-top:8px;font-weight:bold;border-top:1px solid var(--border);padding-top:8px';
+  const tl = document.createElement('span');
+  tl.textContent = s('total');
+  const tv = document.createElement('span');
+  tv.style.color = 'var(--accent)';
+  tv.textContent = '$' + parseFloat(order.total_usd || 0).toFixed(2);
+  tot.append(tl, tv);
+  el.appendChild(tot);
+}
 
 // ── PROMOTIONS ────────────────────────────────────────────────────────
 function renderPromos() {
@@ -903,7 +935,7 @@ function renderOrders() {
     const row = document.createElement('div');
     row.className = 'orow';
     const lft = document.createElement('span');
-    lft.textContent = (lang === 'km' ? (i.name_km || i.name) : i.name) + ' ×' + i.qty;
+    lft.textContent = (lang === 'km' ? (i.name_km || i.name_en || i.name) : (i.name_en || i.name)) + ' ×' + i.qty;
     const rgt = document.createElement('span');
     rgt.textContent = '$' + (i.price_usd * i.qty).toFixed(2);
     row.append(lft, rgt);
