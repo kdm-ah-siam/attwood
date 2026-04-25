@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Attwood Cambodia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="stylesheet" href="style.css?v=attwood-1" />
+</head>
+<body>
+  <div id="app">
+
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="logo">
+          <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="20" cy="20" r="18" fill="white" opacity="0.9"/>
+            <path d="M20 8 L29 30 H11 Z" fill="#1B8A3E"/>
+            <path d="M20 8 L24 21 H16 Z" fill="white"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="shop-name">Attwood Cambodia</h1>
+          <p class="shop-sub">Premium Spirits</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="lang-btn" class="lang-btn" aria-label="Language">EN</button>
+        <button id="orders-tab-btn" class="icon-btn" aria-label="My Orders" title="My Orders">📦</button>
+        <button id="search-toggle-btn" class="icon-btn" aria-label="Search">🔍</button>
+        <div id="member-badge" class="member-badge hidden">⭐ Member</div>
+      </div>
+    </header>
+
+    <!-- Search bar -->
+    <div id="search-bar" class="search-bar hidden">
+      <input type="text" id="search-input" placeholder="Search spirits…" autocomplete="off" />
+    </div>
+
+    <!-- Category tabs -->
+    <div id="category-tabs" class="category-tabs hidden">
+      <div class="category-scroll" id="category-scroll"></div>
+    </div>
+
+    <!-- Loading -->
+    <div id="view-loading" class="view active">
+      <div class="spinner"></div>
+      <p id="loading-text">Loading catalogue…</p>
+    </div>
+
+    <!-- Menu view -->
+    <div id="view-menu" class="view hidden">
+      <div id="discount-info" class="discount-banner hidden"></div>
+      <div id="no-results" class="no-results hidden"></div>
+      <div id="menu-grid" class="menu-grid"></div>
+    </div>
+
+    <!-- Cart view -->
+    <div id="view-cart" class="view hidden">
+      <button class="back-btn" id="back-to-menu"></button>
+      <h2 class="section-title" id="cart-view-title"></h2>
+      <div id="cart-items" class="cart-list"></div>
+      <div class="cart-summary">
+        <div id="cart-promo-row" class="summary-row promo-row hidden">
+          <span id="cart-promo-label"></span>
+        </div>
+        <div id="cart-original-row" class="summary-row hidden">
+          <span id="label-original"></span>
+          <span id="cart-original" class="strikethrough"></span>
+        </div>
+        <div class="summary-row total-row">
+          <span id="label-cart-total"></span>
+          <span id="cart-total">$0.00</span>
+        </div>
+      </div>
+      <button class="primary-btn" id="checkout-btn"></button>
+    </div>
+
+    <!-- Checkout view -->
+    <div id="view-checkout" class="view hidden">
+      <button class="back-btn" id="back-to-cart"></button>
+      <h2 class="section-title" id="checkout-view-title"></h2>
+
+      <div class="form-section">
+        <label class="form-label" id="label-name"></label>
+        <input type="text" id="checkout-name" class="form-input" />
+      </div>
+      <div class="form-section">
+        <label class="form-label" id="label-phone"></label>
+        <input type="tel" id="checkout-phone" class="form-input" />
+      </div>
+      <div class="form-section">
+        <label class="form-label" id="label-address"></label>
+        <input type="text" id="checkout-address" class="form-input" />
+      </div>
+      <div class="form-section">
+        <label class="form-label" id="label-notes"></label>
+        <textarea id="checkout-notes" class="form-input form-textarea"></textarea>
+      </div>
+
+      <!-- Scheduled order -->
+      <div class="form-section">
+        <label class="form-label">
+          <input type="checkbox" id="schedule-toggle" style="margin-right:6px" />
+          <span id="label-schedule"></span>
+        </label>
+        <div id="schedule-fields" class="hidden" style="margin-top:8px">
+          <input type="datetime-local" id="checkout-scheduled" class="form-input" />
+        </div>
+      </div>
+
+      <!-- Promo code -->
+      <div class="form-section">
+        <label class="form-label" id="label-promo"></label>
+        <div class="promo-row-input">
+          <input type="text" id="checkout-promo" class="form-input" style="text-transform:uppercase" />
+          <button class="secondary-btn" id="apply-promo-btn"></button>
+        </div>
+        <div id="promo-feedback" class="promo-feedback hidden"></div>
+      </div>
+
+      <h3 class="section-subtitle" id="label-payment-method"></h3>
+      <div class="payment-methods" id="payment-methods">
+        <div class="payment-card selected" data-method="cash">
+          <span class="payment-icon">💵</span>
+          <span class="payment-name" id="payment-name-cash"></span>
+        </div>
+        <div class="payment-card" data-method="qr" id="qr-payment-card">
+          <span class="payment-icon">📱</span>
+          <span class="payment-name" id="payment-name-qr"></span>
+        </div>
+      </div>
+
+      <div id="qr-section" class="qr-section hidden">
+        <p class="qr-label" id="qr-label-text"></p>
+        <img id="qr-image" class="qr-image" src="" alt="QR Code" />
+        <div id="qr-details" class="qr-details"></div>
+        <button id="verify-payment-btn" class="verify-payment-btn"></button>
+      </div>
+
+      <!-- Order total summary at checkout -->
+      <div class="checkout-total-summary">
+        <div id="checkout-summary-promo" class="summary-row promo-row hidden">
+          <span id="checkout-summary-promo-label"></span>
+        </div>
+        <div class="summary-row total-row">
+          <span id="label-total-to-pay"></span>
+          <span id="checkout-final-total">$0.00</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Success view -->
+    <div id="view-success" class="view hidden">
+      <div class="success-card">
+        <div class="success-icon">✅</div>
+        <h2 id="success-title"></h2>
+        <p id="success-detail"></p>
+        <button class="primary-btn" id="order-again-btn"></button>
+      </div>
+    </div>
+
+    <!-- Payment approval waiting view -->
+    <div id="view-approval" class="view hidden">
+      <div id="approval-waiting-card" class="success-card">
+        <div class="spinner" style="margin:0 auto 20px"></div>
+        <h2 id="approval-waiting-title"></h2>
+        <p id="approval-order-info">Your payment is being reviewed by our team.<br>Please wait…</p>
+      </div>
+      <div id="approval-approved-card" class="success-card hidden">
+        <div class="success-icon">✅</div>
+        <h2 id="approval-placed-title"></h2>
+        <p id="approval-success-detail"></p>
+        <button class="primary-btn" id="approval-order-again-btn"></button>
+      </div>
+      <div id="approval-rejected-card" class="success-card hidden">
+        <div class="success-icon">❌</div>
+        <h2 id="approval-rejected-title"></h2>
+        <p id="approval-rejected-msg"></p>
+        <button class="primary-btn" id="approval-retry-btn"></button>
+      </div>
+    </div>
+
+    <!-- Order history view -->
+    <div id="view-orders" class="view hidden">
+      <button class="back-btn" id="back-to-menu-from-orders"></button>
+      <h2 class="section-title" id="orders-view-title"></h2>
+      <div id="orders-list" class="orders-list">
+        <p class="loading-text">Loading…</p>
+      </div>
+    </div>
+
+    <!-- Floating cart button -->
+    <div id="cart-fab" class="cart-fab hidden">
+      <button id="cart-fab-btn">
+        <span id="fab-label">🛒 View Cart</span> &nbsp;<span id="fab-count" class="fab-badge">0</span>
+        &nbsp;<span id="fab-total">$0.00</span>
+      </button>
+    </div>
+
+  </div>
+
+  <!-- Item detail bottom sheet -->
+  <div id="item-detail-overlay" class="bottom-overlay hidden">
+    <div id="item-detail-sheet" class="bottom-sheet">
+      <button id="close-detail-btn" class="close-sheet-btn">✕</button>
+      <div id="detail-image-wrap" class="detail-image-wrap">
+        <div class="detail-img-placeholder">
+          <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="40" cy="40" r="36" fill="#e8f5ec"/>
+            <path d="M40 16 L58 60 H22 Z" fill="#1B8A3E" opacity="0.7"/>
+            <path d="M40 16 L48 42 H32 Z" fill="white" opacity="0.8"/>
+          </svg>
+        </div>
+      </div>
+      <div class="detail-body">
+        <div class="detail-name-row">
+          <span id="detail-name" class="detail-name"></span>
+          <span id="detail-price" class="detail-price"></span>
+        </div>
+        <div id="detail-description" class="detail-description"></div>
+        <div id="detail-unavailable" class="detail-unavailable hidden">⚠️ Currently unavailable</div>
+        <div id="detail-qty-row" class="detail-qty-row">
+          <button class="qty-btn" id="detail-minus">−</button>
+          <input type="number" class="qty-num qty-input" id="detail-qty" min="0" value="0" />
+          <button class="qty-btn" id="detail-plus">+</button>
+        </div>
+        <div id="detail-note-section">
+          <label class="form-label" id="label-item-note"></label>
+          <input type="text" id="detail-note" class="form-input" />
+        </div>
+        <button class="primary-btn" id="detail-add-btn"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Language picker overlay -->
+  <div id="lang-overlay" class="bottom-overlay hidden">
+    <div class="bottom-sheet lang-sheet">
+      <div class="lang-picker-header" id="lang-picker-title">Language / ភាសា</div>
+      <div class="lang-options">
+        <button class="lang-option" data-lang="en">
+          <span class="lang-flag">🇺🇸</span>
+          <span class="lang-name">English</span>
+          <span class="lang-check" id="lang-check-en"></span>
+        </button>
+        <button class="lang-option" data-lang="km">
+          <span class="lang-flag">🇰🇭</span>
+          <span class="lang-name">ខ្មែរ</span>
+          <span class="lang-check" id="lang-check-km"></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js?v=attwood-1"></script>
+</body>
+</html>
